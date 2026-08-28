@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Capacitaciones SSO – SENERCOM</title>
+  <meta name="description" content="Registro de Capacitaciones de Seguridad - SENERCOM Limitada">
+  <meta name="theme-color" content="#003B49">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Capacitaciones SSO">
+
+  <script src="https://apis.google.com/js/api.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul: #003B49;
+      --naranja: #CF4520;
+      --azul-claro: #005f70;
+      --fondo: #f5f7f8;
+      --borde: #d0d7db;
+      --texto: #1a2426;
+      --texto-sec: #4a6068;
+      --blanco: #ffffff;
+      --verde: #2e7d32;
+      --rojo: #c62828;
+      --f-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+      --f-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      --f-mono: 'JetBrains Mono', 'Courier New', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: var(--f-body); background: var(--fondo); color: var(--texto); }
+
+    .app-header {
+      background: var(--azul);
+      background-image: linear-gradient(135deg, var(--azul) 0%, #012730 100%);
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .header-title { font-family: var(--f-display); font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: 0.2px; }
+    .header-sub { font-size: 11px; opacity: 0.75; }
+
+    .stepper {
+      display: flex;
+      background: var(--azul-claro);
+      overflow-x: auto;
+      scrollbar-width: none;
+      position: sticky;
+      top: 66px;
+      z-index: 190;
+    }
+    .stepper::-webkit-scrollbar { display: none; }
+    .step-btn {
+      flex: 1; min-width: 70px;
+      padding: 9px 6px;
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.6);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      border-bottom: 3px solid transparent;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .step-btn.active { color: white; border-bottom-color: var(--naranja); }
+    .step-btn.done { color: rgba(255,255,255,0.85); }
+    .step-icon { font-size: 16px; }
+
+    .main { padding: 16px; max-width: 900px; margin: 0 auto; }
+
+    .section { display: none; }
+    .section.visible { display: block; }
+
+    .card {
+      background: var(--blanco);
+      border-radius: 14px;
+      border: 1px solid var(--borde);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,59,73,0.06);
+    }
+    .card-title {
+      font-family: var(--f-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--azul);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--naranja);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .card-title::before { content: attr(data-icon); font-size: 16px; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--texto-sec); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--borde);
+      border-radius: 8px;
+      font-size: 15px;
+      color: var(--texto);
+      background: var(--blanco);
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--azul);
+    }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .punto-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px;
+      background: var(--fondo);
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--texto);
+      user-select: none;
+      margin-bottom: 6px;
+    }
+    .punto-item:active { background: #e8eff2; }
+    .punto-item.checked { background: #e6f0f3; border-color: var(--azul); color: var(--azul); font-weight: 500; }
+    .punto-check {
+      width: 20px; height: 20px;
+      border: 2px solid var(--borde);
+      border-radius: 5px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+      background: white;
+      transition: all 0.15s;
+    }
+    .punto-item.checked .punto-check { background: var(--azul); border-color: var(--azul); }
+    .punto-item.checked .punto-check::after { content: '✓'; color: white; font-size: 12px; font-weight: 700; }
+
+    .buscador-wrap-inline { margin-bottom: 10px; }
+    #input-buscar-cap {
+      width: 100%;
+      padding: 11px 16px 11px 42px;
+      border: 1.5px solid var(--borde);
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--texto);
+      background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%234a6068' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 14px center;
+      -webkit-appearance: none;
+      outline: none;
+    }
+    #input-buscar-cap:focus { border-color: var(--azul); }
+
+    .cap-count { font-size: 12px; color: var(--texto-sec); margin: 8px 0; font-weight: 500; }
+    .cap-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 14px;
+      margin-bottom: 6px;
+      background: white;
+      border-radius: 10px;
+      border: 1.5px solid var(--borde);
+      cursor: pointer;
+      color: var(--texto);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .cap-item:active { background: #e6f0f3; }
+    .cap-item.selected { background: #fff3ee; border-color: var(--naranja); }
+    .cap-badge {
+      background: var(--azul);
+      color: white;
+      border-radius: 6px;
+      font-family: var(--f-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 7px;
+      flex-shrink: 0;
+      letter-spacing: 0.2px;
+      min-width: 78px;
+      text-align: center;
+    }
+    .cap-item.selected .cap-badge { background: var(--naranja); }
+    .cap-titulo { flex: 1; font-size: 13.5px; font-weight: 500; line-height: 1.3; }
+    .cap-check { color: var(--naranja); font-size: 18px; flex-shrink: 0; opacity: 0; }
+    .cap-item.selected .cap-check { opacity: 1; }
+
+    .cap-seleccionada-banner {
+      background: #fff3ee;
+      border: 1.5px solid var(--naranja);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .cap-seleccionada-banner .cap-badge { background: var(--naranja); }
+    .cap-seleccionada-info { flex: 1; }
+    .cap-seleccionada-nombre { font-size: 14px; font-weight: 700; color: var(--naranja); }
+    .cap-seleccionada-sub { font-size: 11px; color: var(--texto-sec); margin-top: 1px; }
+    .btn-cambiar-cap { background: transparent; border: 1.5px solid var(--naranja); color: var(--naranja); border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+
+    .asistente-card {
+      background: var(--fondo);
+      border-radius: 10px;
+      border: 1.5px solid var(--borde);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .asistente-header { display: flex; align-items: center; padding: 12px 14px; gap: 12px; cursor: pointer; }
+    .asistente-num {
+      width: 28px; height: 28px;
+      background: var(--azul);
+      color: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .asistente-num.firmado { background: var(--verde); }
+    .asistente-info { flex: 1; }
+    .asistente-nombre { font-size: 14px; font-weight: 600; }
+    .asistente-rut { font-size: 12px; color: var(--texto-sec); }
+    .asistente-estado { font-size: 11px; font-weight: 600; }
+    .asistente-estado.firmado { color: var(--verde); }
+    .asistente-estado.pendiente { color: var(--naranja); }
+    .asistente-body { padding: 0 14px 14px; }
+    .asistente-body.hidden { display: none; }
+
+    .firma-container {
+      background: white;
+      border-radius: 8px;
+      border: 2px dashed var(--borde);
+      position: relative;
+      touch-action: none;
+      margin-top: 8px;
+    }
+    .firma-container canvas {
+      display: block; width: 100%; height: 140px;
+      border-radius: 6px; cursor: crosshair; touch-action: none;
+    }
+    .firma-label {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 13px; color: #bbb;
+      pointer-events: none; text-align: center; transition: opacity 0.2s;
+    }
+    .firma-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-sm {
+      padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 600;
+      border: none; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-sm:active { transform: scale(0.97); }
+    .btn-limpiar { background: var(--fondo); color: var(--texto-sec); border: 1.5px solid var(--borde); }
+    .btn-confirmar { background: var(--azul); color: white; flex: 1; }
+    .btn-confirmar:disabled { background: #9bb0b6; cursor: not-allowed; }
+
+    .btn-agregar {
+      width: 100%; padding: 13px;
+      background: var(--fondo);
+      border: 2px dashed var(--borde);
+      border-radius: 10px;
+      color: var(--azul);
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-agregar:hover { background: #e8eff2; border-color: var(--azul); }
+
+    .btn-primary {
+      width: 100%; padding: 15px;
+      background: var(--azul);
+      color: white; border: none;
+      border-radius: 10px;
+      font-family: var(--f-display);
+      font-size: 15.5px; font-weight: 600; letter-spacing: 0.2px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.15s; margin-top: 8px;
+      box-shadow: 0 2px 8px rgba(0,59,73,0.2);
+    }
+    .btn-primary:active { transform: scale(0.98); background: var(--azul-claro); }
+    .btn-primary:disabled { background: #9bb0b6; cursor: not-allowed; box-shadow: none; }
+    .btn-naranja { background: var(--naranja); box-shadow: 0 2px 8px rgba(207,69,32,0.28); }
+    .btn-naranja:active { background: #b03918; }
+    .btn-secondary {
+      width: 100%; padding: 13px;
+      background: transparent;
+      color: var(--azul);
+      border: 2px solid var(--azul);
+      border-radius: 10px;
+      font-family: var(--f-display);
+      font-size: 14.5px; font-weight: 600;
+      cursor: pointer; margin-top: 8px; transition: all 0.15s;
+    }
+    .btn-secondary:active { background: #e6f0f3; }
+
+    .resumen-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--fondo); font-size: 14px; gap: 10px; }
+    .resumen-row:last-child { border-bottom: none; }
+    .resumen-label { color: var(--texto-sec); flex-shrink: 0; }
+    .resumen-valor { font-weight: 600; color: var(--texto); text-align: right; max-width: 60%; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-verde { background: #e8f5e9; color: var(--verde); }
+    .badge-naranja { background: #fff3ee; color: var(--naranja); }
+    .badge-gris { background: #f0f0f0; color: #666; }
+
+    .upload-status { padding: 20px; text-align: center; border-radius: 12px; margin-bottom: 14px; }
+    .upload-icon { font-size: 48px; margin-bottom: 10px; }
+    .upload-msg { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .upload-sub { font-size: 13px; color: var(--texto-sec); }
+    .upload-status.success { background: #e8f5e9; }
+    .upload-status.error { background: #ffebee; }
+    .upload-status.pending { background: #fff8e1; }
+    .upload-status.loading { background: #e3f2fd; }
+
+    .info-box { background: #e6f0f3; border-left: 4px solid var(--azul); padding: 12px 14px; border-radius: 0 8px 8px 0; font-size: 13px; color: var(--azul); margin-bottom: 12px; line-height: 1.5; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { width: 24px; height: 24px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; vertical-align: middle; }
+
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #1a2426; color: white;
+      padding: 12px 20px; border-radius: 10px;
+      font-size: 14px; font-weight: 500;
+      z-index: 9999; transition: transform 0.3s;
+      max-width: 320px; text-align: center;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.success { background: var(--verde); }
+    #toast.error { background: var(--rojo); }
+
+    #offline-badge {
+      display: none; background: var(--naranja);
+      color: white; text-align: center;
+      font-size: 12px; padding: 6px; font-weight: 600;
+    }
+    body.offline #offline-badge { display: block; }
+
+    .overlay-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--fondo);
+      z-index: 300;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .overlay-screen.visible { display: flex; flex-direction: column; }
+
+    .overlay-header {
+      background: var(--azul);
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+    .overlay-header h2 { font-family: var(--f-display); font-size: 15.5px; font-weight: 700; flex: 1; margin: 0; }
+    .btn-volver {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-volver:active { background: rgba(255,255,255,0.25); }
+
+    .overlay-body { padding: 16px; flex: 1; max-width: 900px; width: 100%; margin: 0 auto; }
+
+    .acceso-rapido {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .btn-acceso {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .btn-acceso:active { transform: scale(0.98); }
+    .btn-acceso .acc-icon { font-size: 22px; }
+    .btn-acceso-manual { background: #fff3ee; color: var(--naranja); border: 1.5px solid #f2c4ae; }
+
+    .manual-section { margin-bottom: 20px; }
+    .manual-section h3 {
+      font-family: var(--f-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--azul);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--naranja);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .manual-section code { font-family: var(--f-mono); font-size: 12px; background: #e6f0f3; padding: 1px 5px; border-radius: 4px; color: var(--azul); }
+    .manual-section p, .manual-section li {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--texto);
+    }
+    .manual-section ol, .manual-section ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+    .manual-section li { margin-bottom: 5px; }
+    .manual-tip {
+      background: #e6f0f3;
+      border-left: 3px solid var(--azul);
+      padding: 10px 13px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: var(--azul);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    .manual-contacto {
+      background: var(--azul);
+      color: white;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .manual-contacto strong { display: block; font-size: 13px; opacity: 0.75; margin-bottom: 2px; }
+
+    @media (min-width: 600px) {
+      .field-row.tres { grid-template-columns: 1fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="offline-badge">📵 Sin conexión — el registro se guardará para sincronizar luego</div>
+
+  <header class="app-header">
+    <div id="logo-header" style="width:42px;height:42px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:white;border-radius:6px;padding:3px;">
+      <img src="data:image/png;base64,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" alt="SENERCOM" style="width:100%;height:100%;object-fit:contain;">
+    </div>
+    <div style="flex:1">
+      <div class="header-title">Capacitaciones SSO</div>
+      <div class="header-sub">SENERCOM Limitada</div>
+    </div>
+    <button onclick="forzarActualizacion()" title="Limpiar caché y actualizar" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:white;border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer;">🔄</button>
+  </header>
+
+  <nav class="stepper" id="stepper">
+    <button class="step-btn active" onclick="irAPaso(0)" id="tab0"><span class="step-icon">🎓</span><span>Capacitación</span></button>
+    <button class="step-btn" onclick="irAPaso(1)" id="tab1"><span class="step-icon">📋</span><span>Contenidos</span></button>
+    <button class="step-btn" onclick="irAPaso(2)" id="tab2"><span class="step-icon">✍️</span><span>Firmas</span></button>
+    <button class="step-btn" onclick="irAPaso(3)" id="tab3"><span class="step-icon">☁️</span><span>Guardar</span></button>
+  </nav>
+
+  <div class="main">
+
+    <!-- PASO 1: SELECCIÓN DE CAPACITACIÓN + DATOS GENERALES -->
+    <div class="section visible" id="paso0">
+
+      <div class="acceso-rapido">
+        <button class="btn-acceso btn-acceso-manual" onclick="abrirManual()">
+          <span class="acc-icon">📖</span>
+          <span>Manual de Uso</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-icon="🎓">Seleccione la capacitación</div>
+        <div class="buscador-wrap-inline">
+          <input type="text" id="input-buscar-cap" placeholder="Buscar por nombre o código..." oninput="filtrarCapacitaciones()" autocomplete="off">
+        </div>
+        <div class="cap-count" id="cap-count"></div>
+        <div id="lista-capacitaciones"></div>
+      </div>
+
+      <div id="datos-generales-wrap" style="display:none;">
+        <div class="card">
+          <div class="card-title" data-icon="🏗️">Datos generales</div>
+          <div class="field">
+            <label>Obra o Faena *</label>
+            <input type="text" id="obra" placeholder="Ej: Edificio Costanera – Piso 5" autocomplete="off">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Fecha *</label>
+              <input type="date" id="fecha">
+            </div>
+            <div class="field">
+              <label>Lugar</label>
+              <input type="text" id="lugar" placeholder="Ej: Sala de reuniones / Terreno">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Horario inicio</label>
+              <input type="time" id="hora_inicio">
+            </div>
+            <div class="field">
+              <label>Horario término</label>
+              <input type="time" id="hora_termino">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" data-icon="👷">Instructor(es)</div>
+          <div class="field">
+            <label>Nombre del instructor *</label>
+            <input type="text" id="instructor" placeholder="Nombre completo" autocomplete="off">
+          </div>
+          <div class="field">
+            <label>Cargo</label>
+            <input type="text" id="cargo_instructor" placeholder="Ej: Prevencionista de Riesgos">
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="validarPaso0()">Continuar → Contenidos</button>
+      </div>
+    </div>
+
+    <!-- PASO 2: PUNTOS A TRATAR -->
+    <div class="section" id="paso1">
+      <div class="cap-seleccionada-banner" id="cap-banner-paso1"></div>
+      <div class="card">
+        <div class="card-title" data-icon="📋">Puntos a tratar</div>
+        <div class="info-box">Marque los puntos efectivamente tratados en esta capacitación. Puede desmarcar los que no apliquen.</div>
+        <div id="puntos-lista"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" data-icon="📦">Material entregado</div>
+        <div class="field">
+          <textarea id="material_entregado" placeholder="Ej: Folleto, cartilla, presentación PPT..."></textarea>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" data-icon="💬">Observaciones adicionales</div>
+        <div class="field">
+          <textarea id="observaciones" placeholder="Otros contenidos tratados u observaciones..."></textarea>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-secondary" style="flex:1" onclick="irAPaso(0)">← Volver</button>
+        <button class="btn-primary" style="flex:2; margin-top:0" onclick="irAPaso(2)">Continuar → Firmas</button>
+      </div>
+    </div>
+
+    <!-- PASO 3: ASISTENTES Y FIRMAS -->
+    <div class="section" id="paso2">
+      <div class="info-box" id="firma-info">Cada asistente debe ingresar sus datos y firmar en el espacio indicado (tablet o celular).</div>
+      <div id="lista-asistentes"></div>
+      <button class="btn-agregar" onclick="agregarAsistente()">
+        <span style="font-size:20px;">+</span> Agregar asistente
+      </button>
+      <div style="margin-top:16px; display:flex; gap:10px;">
+        <button class="btn-secondary" style="flex:1" onclick="irAPaso(1)">← Volver</button>
+        <button class="btn-primary" id="btn-finalizar" style="flex:2; margin-top:0" onclick="validarFirmas()">Revisar y guardar →</button>
+      </div>
+    </div>
+
+    <!-- PASO 4: GUARDAR -->
+    <div class="section" id="paso3">
+      <div id="resumen-container">
+        <div class="card">
+          <div class="card-title" data-icon="📄">Resumen del registro</div>
+          <div id="resumen-body"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-icon="☁️">Subir a Google Drive</div>
+          <div class="info-box" id="drive-info-box">El registro se guardará como PDF en la subcarpeta de respaldo correspondiente al tipo de capacitación.</div>
+          <button class="btn-primary btn-naranja" id="btn-subir" onclick="iniciarSubida()">
+            <span id="btn-subir-text">🔐 Autorizar y guardar en Drive</span>
+          </button>
+          <button class="btn-secondary" onclick="guardarLocalSolo()">📄 Guardar solo copia local (PDF)</button>
+        </div>
+      </div>
+      <div id="resultado-container" style="display:none;"></div>
+      <button class="btn-secondary" style="margin-top:4px;" onclick="irAPaso(2)">← Volver a Firmas</button>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PANTALLA SUPERPUESTA — Manual de Uso
+       ══════════════════════════════════════ -->
+  <div class="overlay-screen" id="pantalla-manual">
+    <div class="overlay-header">
+      <h2>📖 Manual de Uso</h2>
+      <button class="btn-volver" onclick="cerrarManual()">✕ Cerrar</button>
+    </div>
+    <div class="overlay-body">
+
+      <div class="manual-section">
+        <h3>🎯 ¿Qué es esta app?</h3>
+        <p>Una aplicación web progresiva (PWA) que concentra en un solo lugar los 16 formatos de <strong>Registro de Capacitación de Seguridad y Salud Ocupacional (SSO)</strong> de SENERCOM (FOR-SSO-001 al FOR-SSO-016). Permite:</p>
+        <ul>
+          <li>Elegir la capacitación específica a dictar desde un listado buscable.</li>
+          <li>Ver y marcar todos los puntos definidos a tratar para esa capacitación.</li>
+          <li>Registrar Obra/Faena, fecha, horario, lugar e instructor(es).</li>
+          <li>Que cada asistente ingrese sus datos y firme en un tablet o celular.</li>
+          <li>Generar un PDF con el registro completo y guardarlo automáticamente como respaldo en la subcarpeta de Google Drive correspondiente al tipo de capacitación.</li>
+        </ul>
+      </div>
+
+      <div class="manual-section">
+        <h3>🗂️ Respaldo en Google Drive</h3>
+        <p>Cada uno de los 16 tipos de capacitación tiene su propia subcarpeta de respaldo dentro de la carpeta "Capacitaciones" de SENERCOM en Drive. Al guardar un registro, la app sube automáticamente el PDF a la subcarpeta que corresponde al tipo seleccionado.</p>
+        <p>El nombre de cada archivo incluye el código del formato, el nombre de la capacitación y la fecha (formato AAAAMMDD), por ejemplo:</p>
+        <div class="manual-tip">FOR-SSO-001_UsoManejoExtintores_20260828_NombreObra.pdf</div>
+        <p>Esto permite identificar fácilmente cada respaldo y eliminarlo manualmente más adelante cuando ya no sea necesario conservarlo, sin afectar los demás registros.</p>
+      </div>
+
+      <div class="manual-section">
+        <h3>⚙️ Paso 1 — Configurar Google Drive (hacer una sola vez)</h3>
+        <p>Para que la app pueda subir los registros a Drive debe configurarse un Client ID de Google (ya realizado por el administrador de sistemas de SENERCOM, reutilizando el mismo proyecto de Google Cloud de la app "Charla Diaria"). Si necesita configurarlo en un nuevo proyecto:</p>
+        <ol>
+          <li>Vaya a <strong>https://console.cloud.google.com/</strong></li>
+          <li>En <strong>APIs y servicios → Credenciales</strong>, cree un ID de cliente de OAuth 2.0 de tipo "Aplicación web".</li>
+          <li>Agregue como origen autorizado la URL donde quedará publicada la app (ej: GitHub Pages).</li>
+          <li>Habilite la <strong>Google Drive API</strong> en el proyecto.</li>
+          <li>Copie el Client ID y reemplácelo en <code>index.html</code>, en la constante <code>GOOGLE_CLIENT_ID</code>.</li>
+        </ol>
+      </div>
+
+      <div class="manual-section">
+        <h3>🌐 Paso 2 — Publicar la app (hacer una sola vez)</h3>
+        <p>La app debe alojarse en un servidor HTTPS. La opción recomendada es <strong>GitHub Pages</strong>:</p>
+        <ol>
+          <li>Cree un repositorio (ej: <code>capacitaciones-sso</code>) en la organización de GitHub de SENERCOM.</li>
+          <li>Suba los archivos: <code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code>, <code>icon-192.png</code>, <code>icon-512.png</code>.</li>
+          <li>Vaya a <strong>Settings → Pages → Source → main branch</strong>.</li>
+          <li>La app quedará disponible en: <code>https://SUUSUARIO.github.io/capacitaciones-sso</code></li>
+        </ol>
+      </div>
+
+      <div class="manual-section">
+        <h3>📱 Paso 3 — Instalar en cada tablet o celular</h3>
+        <p><strong>En Android (Chrome):</strong> abra la URL de la app y toque "Agregar a pantalla de inicio" (o menú ⋮ → "Instalar app").</p>
+        <p><strong>En iPad / iPhone (Safari):</strong> toque el botón Compartir → "Agregar a pantalla de inicio" → Agregar.</p>
+      </div>
+
+      <div class="manual-section">
+        <h3>📝 Paso 4 — Uso diario</h3>
+        <p><strong>El instructor o relator (antes de la capacitación):</strong></p>
+        <ol>
+          <li>Abre la app y busca/selecciona el tipo de capacitación a dictar.</li>
+          <li>Completa Obra/Faena, fecha, horario, lugar e instructor(es).</li>
+          <li>Avanza a <strong>Contenidos</strong> y revisa/marca los puntos tratados. Puede agregar material entregado y observaciones.</li>
+          <li>Avanza a <strong>Firmas</strong>.</li>
+        </ol>
+        <p><strong>Cada asistente (durante o al final de la capacitación):</strong></p>
+        <ol>
+          <li>Toca "Agregar asistente".</li>
+          <li>Escribe su nombre, RUT y cargo.</li>
+          <li>Firma con el dedo en el espacio indicado.</li>
+          <li>Toca "Confirmar firma".</li>
+        </ol>
+        <p><strong>El instructor (al terminar):</strong></p>
+        <ol>
+          <li>Toca "Revisar y guardar".</li>
+          <li>Revisa el resumen.</li>
+          <li>Toca "Autorizar y guardar en Drive". La primera vez pedirá autorización de Google (una sola vez por sesión).</li>
+          <li>El PDF se sube automáticamente a la subcarpeta de Drive del tipo de capacitación y también se descarga una copia local como respaldo.</li>
+        </ol>
+      </div>
+
+      <div class="manual-section">
+        <h3>🔒 Protección de Datos Personales</h3>
+        <p>Los datos personales que los asistentes proporcionan en esta app (nombre, RUT, cargo y firma) son recabados y utilizados exclusivamente para dejar constancia de la capacitación de seguridad recibida, en conformidad con el Art. N°21 del Decreto N°40 de la Ley 16.744.</p>
+        <p>Todo trabajador tiene derecho a acceder, rectificar, cancelar, oponerse y revocar el tratamiento de sus datos personales, contactando al correo <strong>contacto@senercom.cl</strong>, en conformidad con la <strong>Ley N° 19.628</strong> y la <strong>Ley N° 21.719</strong> sobre Protección de Datos Personales. Esta información se muestra también al inicio del uso de la app en cada dispositivo.</p>
+      </div>
+
+      <div class="manual-section">
+        <h3>📵 Funcionamiento sin internet</h3>
+        <p>La app funciona sin conexión. Una franja naranja indica cuando no hay internet. En ese caso use "Guardar solo copia local (PDF)"; cuando haya conexión, súbala manualmente a la subcarpeta de Drive correspondiente.</p>
+      </div>
+
+      <div class="manual-section">
+        <h3>❓ Preguntas frecuentes</h3>
+        <p><strong>¿Se pierden los datos si se cierra la app sin terminar?</strong><br>No. La app guarda automáticamente el progreso en el dispositivo.</p>
+        <p><strong>¿Puede usarse en varios tablets a la vez?</strong><br>Sí. Cada dispositivo opera de forma independiente y los registros se guardan en la misma estructura de carpetas en Drive.</p>
+        <p><strong>¿Puedo eliminar respaldos antiguos?</strong><br>Sí, de forma manual desde Google Drive. Como cada archivo incluye el nombre y la fecha, es fácil identificar y eliminar los que ya no sean necesarios.</p>
+      </div>
+
+      <div class="manual-section">
+        <h3>📞 Contacto</h3>
+        <div class="manual-contacto">
+          <strong>Prevencionista de riesgos</strong>
+          fsuarez@senercom.cl
+          <br><br>
+          <strong>Administración de sistemas</strong>
+          cbraun@senercom.cl
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       NOTA LPDP — LEY PROTECCIÓN DATOS
+       ══════════════════════════════════════ -->
+  <div id="lpdp-banner" style="display:none; position:fixed; inset:0; z-index:400; background:rgba(0,0,0,0.55); align-items:flex-end; justify-content:center;">
+    <div style="background:#fff; width:100%; max-width:620px; border-radius:16px 16px 0 0; padding:20px 20px 28px; max-height:85vh; overflow-y:auto; box-shadow:0 -4px 24px rgba(0,0,0,0.18);">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <span style="font-size:22px;">🔒</span>
+        <span style="font-size:14px; font-weight:700; color:#003B49; flex:1;">Protección de Datos Personales</span>
+      </div>
+      <p style="font-size:12.5px; color:#1a2426; line-height:1.65; margin-bottom:14px;">
+        Los datos personales que usted proporciona en este formulario, así como los que pueda proporcionar en forma previa, durante o posterior a la firma de un contrato o inicio de una relación comercial o laboral, serán recabados y utilizados exclusivamente para fines relacionados con las actividades propias de la relación entre las partes que se establece en este acto.
+      </p>
+      <p style="font-size:12.5px; color:#1a2426; line-height:1.65; margin-bottom:14px;">
+        Le recordamos que usted tiene derecho a acceder, rectificar, cancelar, oponerse y revocar el tratamiento de sus datos personales en cualquier momento, contactando directamente al correo electrónico <strong>contacto@senercom.cl</strong>, lo que será revisado en el plazo legal por el responsable de Protección de Datos Personales de Senercom Ltda. Todo lo anterior se realizará en conformidad con la legislación vigente, en particular la <strong>Ley N° 19.628</strong> y la <strong>Ley N° 21.719</strong>.
+      </p>
+      <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; background:#e6f0f3; border-radius:8px; padding:12px; border:1.5px solid #b0ccd5; margin-bottom:16px;">
+        <input type="checkbox" id="lpdp-check" style="width:20px;height:20px;flex-shrink:0;margin-top:1px;accent-color:#003B49;" onchange="habilitarLpdpBtn()">
+        <span style="font-size:13px; font-weight:600; color:#003B49; line-height:1.4;">Acepto el tratamiento de mis datos personales conforme a lo informado</span>
+      </label>
+      <button id="lpdp-btn" onclick="aceptarLpdp()" disabled style="width:100%;padding:14px;background:#9bb0b6;color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:not-allowed;transition:all 0.2s;">
+        Continuar →
+      </button>
+      <p style="font-size:10.5px; color:#4a6068; text-align:center; margin-top:10px;">Este aviso se muestra una sola vez por dispositivo</p>
+    </div>
+  </div>
+
+  <!-- Pie LPDP permanente (siempre visible al fondo) -->
+  <div style="background:#003B49; color:rgba(255,255,255,0.55); font-size:10px; text-align:center; padding:10px 16px; line-height:1.5;">
+    Datos tratados conforme a Ley N° 19.628 y Ley N° 21.719 · contacto@senercom.cl
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- SCRIPTS -->
+  <script>
+  // ═══════════════════════════════════════════════════════
+  //  DATOS GLOBALES
+  // ═══════════════════════════════════════════════════════
+  let pasoActual = 0;
+  let capacitacionSeleccionada = null;
+  let asistentes = [];
+
+  const GOOGLE_CLIENT_ID = '72369192874-rgv4vqjl243p39fv0dntkl5a4m13s8k6.apps.googleusercontent.com';
+  const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+  let tokenCliente = null;
+  let accessToken = null;
+
+  // ═══════════════════════════════════════════════════════
+  //  CATÁLOGO DE CAPACITACIONES SSO (con subcarpeta de respaldo en Drive)
+  // ═══════════════════════════════════════════════════════
+  const CAPACITACIONES = [
+  {
+    "id": "extintores",
+    "codigo": "FOR-SSO-001",
+    "version": "0",
+    "fechaFormato": "13-08-2024",
+    "nombre": "Uso y Manejo de Extintores",
+    "folderId": "1hhKWISr6UvToNDChobb_hZNnnO76oAvi",
+    "marcoLegal": "DS 594 Art. 44-49, NCh 1433",
+    "materialSugerido": "Extintor de demostración, cartilla PASS, folleto tipos de fuego",
+    "puntos": [
+      "Tipos de fuego y clases de extintores (A, B, C, D, K)",
+      "Partes del extintor y funcionamiento (técnica PASS: quitar seguro, apuntar, presionar, barrer)",
+      "Ubicación, señalización y vías de acceso a los extintores en la obra o faena",
+      "Revisión y mantención periódica: carga, presión, fecha de vencimiento",
+      "Procedimiento de actuación ante un amago de incendio",
+      "Situaciones en que NO se debe combatir el fuego y se debe evacuar",
+      "Prohibiciones y precauciones en el manejo de extintores",
+      "Referencia normativa: DS 594 Art. 44 a 49, NCh 1433"
+    ]
+  },
+  {
+    "id": "manejo_defensivo",
+    "codigo": "FOR-SSO-002",
+    "version": "0",
+    "fechaFormato": "13-08-2024",
+    "nombre": "Conducción a la Defensiva",
+    "folderId": "1zY-DxUDKwu9PCL7EO9pda9It4AOAKBQZ",
+    "marcoLegal": "Ley de Tránsito N°18.290, Reglamento Interno SENERCOM",
+    "materialSugerido": "Cartilla manejo defensivo, video institucional",
+    "puntos": [
+      "Concepto de manejo defensivo y anticipación de riesgos en la vía",
+      "Distancia de seguimiento y regla de los 3 segundos",
+      "Puntos ciegos, uso correcto de espejos y señalización",
+      "Condiciones climáticas y de la vía: lluvia, niebla, hielo, ripio",
+      "Fatiga y somnolencia al conducir; importancia de pausas activas",
+      "Uso obligatorio de cinturón de seguridad y elementos de retención",
+      "Prohibición de uso de celular y de conducir bajo efectos de alcohol o drogas",
+      "Procedimiento ante un accidente de tránsito",
+      "Referencia: Ley de Tránsito N°18.290, Reglamento Interno de Orden, Higiene y Seguridad SENERCOM"
+    ]
+  },
+  {
+    "id": "proc_trabajo_seguro",
+    "codigo": "FOR-SSO-003",
+    "version": "0",
+    "fechaFormato": "26-08-2024",
+    "nombre": "Procedimientos de Trabajo Seguro",
+    "folderId": "1iDcMYU4e3lTBdyD1TSib934VcObWZeds",
+    "marcoLegal": "Ley 16.744, DS 40 Art. 21",
+    "materialSugerido": "PTS de la actividad, AST/ATS de la tarea",
+    "puntos": [
+      "Concepto de Procedimiento de Trabajo Seguro (PTS) y su carácter obligatorio",
+      "Identificación de la tarea y análisis de riesgos previo (AST / ATS)",
+      "Secuencia de pasos críticos de la actividad a realizar",
+      "Elementos de Protección Personal requeridos según la tarea",
+      "Roles y responsabilidades: trabajador, supervisor y prevencionista",
+      "Derecho a saber y derecho a detener la tarea ante condiciones inseguras",
+      "Registro y firma de conformidad del procedimiento",
+      "Referencia: Ley 16.744, DS 40 Art. 21 (Reglamento sobre Prevención de Riesgos Profesionales)"
+    ]
+  },
+  {
+    "id": "proc_trabajo_altura",
+    "codigo": "FOR-SSO-004",
+    "version": "0",
+    "fechaFormato": "13-08-2024",
+    "nombre": "Procedimiento Trabajo en Altura",
+    "folderId": "12hoVJ2OE2k3mTKty4Z9m2hRZuQMHmKMp",
+    "marcoLegal": "DS 594 Título IV Art. 55, Ley 16.744",
+    "materialSugerido": "Procedimiento de trabajo en altura, arnés y línea de vida de demostración",
+    "puntos": [
+      "Definición legal de trabajo en altura (sobre 1,8 m según DS 594)",
+      "Sistemas de protección colectiva (barandas, redes) versus individual (arnés, línea de vida)",
+      "Inspección de arnés, mosquetones, líneas de vida y anclajes antes de cada uso",
+      "Puntos de anclaje certificados y factor de caída",
+      "Permiso de trabajo en altura y control de aptitud del trabajador",
+      "Uso correcto de andamios, plataformas elevadoras y escalas",
+      "Procedimiento de rescate en altura",
+      "Prohibiciones: trabajar solo, condiciones climáticas adversas",
+      "Referencia: DS 594 Título IV Art. 55, Ley 16.744"
+    ]
+  },
+  {
+    "id": "uso_epp",
+    "codigo": "FOR-SSO-005",
+    "version": "0",
+    "fechaFormato": "27-08-2024",
+    "nombre": "Procedimiento Uso y Manejo de EPP",
+    "folderId": "1HppkN_YhIoS_6vhL3enppUQ4EP2vNptp",
+    "marcoLegal": "DS 594 Título III, Ley 16.744 Art. 68, Código del Trabajo Art. 184",
+    "materialSugerido": "Set de EPP de la especialidad, ficha técnica de cada elemento",
+    "puntos": [
+      "Elementos de Protección Personal según el riesgo de la tarea: cabeza, ojos, oídos, manos, pies, respiratorio",
+      "Criterios de selección y certificación de EPP (normas NCh)",
+      "Correcto uso, ajuste y mantención de cada elemento",
+      "Vida útil, inspección previa al uso y criterios de reemplazo",
+      "Obligación de la empresa de proveer EPP y del trabajador de utilizarlo",
+      "Registro de entrega de EPP (FOR-ADQ-010)",
+      "Consecuencias del no uso de los elementos de protección personal",
+      "Referencia: DS 594 Título III, Ley 16.744 Art. 68, Código del Trabajo Art. 184"
+    ]
+  },
+  {
+    "id": "riesgos_criticos",
+    "codigo": "FOR-SSO-006",
+    "version": "0",
+    "fechaFormato": "27-08-2024",
+    "nombre": "Procedimiento Riesgos Críticos",
+    "folderId": "19ABTNjlICJm1EFDPJYqAMtc4LPxNlTQG",
+    "marcoLegal": "Ley 16.744, Sistema de Gestión SSO SENERCOM",
+    "materialSugerido": "Listado de riesgos críticos SENERCOM, checklist de controles críticos",
+    "puntos": [
+      "Concepto de riesgo crítico y de control crítico",
+      "Listado de riesgos críticos de la operación SENERCOM (trabajo eléctrico, altura, izaje, espacios confinados, entre otros)",
+      "Jerarquía de controles: eliminación, sustitución, ingeniería, administrativos, EPP",
+      "Verificación de controles críticos antes de iniciar la tarea (checklist)",
+      "Consecuencias de la pérdida de un control crítico (incidente de alto potencial)",
+      "Reporte de condiciones subestándar",
+      "Responsabilidad y derecho a detener la tarea ante ausencia de un control crítico",
+      "Referencia: Ley 16.744, Sistema de Gestión de Seguridad y Salud en el Trabajo SENERCOM"
+    ]
+  },
+  {
+    "id": "matriz_riesgos",
+    "codigo": "FOR-SSO-007",
+    "version": "0",
+    "fechaFormato": "26-08-2024",
+    "nombre": "Matriz de Riesgos (IPER)",
+    "folderId": "1VHOOgH4WRvTZCKy9tYrstzoHe6xhww3K",
+    "marcoLegal": "DS 76, Ley 16.744, Guía Técnica SUSESO",
+    "materialSugerido": "Matriz IPER de la obra o faena, planilla de evaluación",
+    "puntos": [
+      "Concepto de Identificación de Peligros y Evaluación de Riesgos (IPER)",
+      "Metodología de evaluación: probabilidad por consecuencia",
+      "Peligros asociados a la actividad u obra específica",
+      "Controles existentes y controles adicionales requeridos",
+      "Actualización de la matriz ante cambios de condiciones o incidentes",
+      "Participación de los trabajadores en la identificación de peligros",
+      "Difusión y disponibilidad de la matriz en el lugar de trabajo",
+      "Referencia: DS 76, Ley 16.744, Guía Técnica SUSESO de evaluación de riesgos"
+    ]
+  },
+  {
+    "id": "trabajo_altura_ds44",
+    "codigo": "FOR-SSO-008",
+    "version": "0",
+    "fechaFormato": "23-09-2024",
+    "nombre": "Trabajo en Altura - Orientación DS 44",
+    "folderId": "1hvAVRKL9OcJjHTsF9IJjFk9u0d0TCJE9",
+    "marcoLegal": "Ley 16.744, Decreto Supremo N°44",
+    "materialSugerido": "Presentación institucional DS 44, Reglamento Interno de Orden, Higiene y Seguridad",
+    "puntos": [
+      "Módulo I: Entornos de trabajo saludables y cultura preventiva",
+      "Módulo II: Marco normativo general en materias de SST - aspectos relevantes de la Ley N°16.744 y del Decreto N°44",
+      "Reglamento Interno de Orden, Higiene y Seguridad",
+      "Módulo III: Gestión de riesgos de SST - manejo de elementos de protección personal",
+      "Programa de trabajo en materias de Seguridad y Salud en el Trabajo",
+      "Módulo IV: Técnicas preventivas",
+      "Módulo V: Gestión del riesgo de desastres",
+      "Referencia: Ley 16.744, Decreto Supremo N°44"
+    ]
+  },
+  {
+    "id": "manejo_residuos",
+    "codigo": "FOR-SSO-009",
+    "version": "0",
+    "fechaFormato": "26-08-2024",
+    "nombre": "Manejo de Residuos",
+    "folderId": "1hettEi5Vy6qXqKygv_Cyj0MVMeIBP3MA",
+    "marcoLegal": "DS 148, Ley 20.920 (REP)",
+    "materialSugerido": "Cartilla de segregación de residuos, código de colores de contenedores",
+    "puntos": [
+      "Clasificación de residuos: domésticos, industriales y peligrosos",
+      "Segregación en origen y código de colores de contenedores",
+      "Almacenamiento temporal y tiempos máximos según normativa",
+      "Manejo de residuos peligrosos: aceites, baterías, solventes, tubos fluorescentes",
+      "Hoja de datos de seguridad (HDS) de sustancias peligrosas",
+      "Transporte y disposición final autorizada",
+      "Procedimiento de actuación ante derrames",
+      "Referencia: DS 148 (Reglamento Sanitario sobre Manejo de Residuos Peligrosos), Ley 20.920"
+    ]
+  },
+  {
+    "id": "plan_emergencia",
+    "codigo": "FOR-SSO-010",
+    "version": "0",
+    "fechaFormato": "27-08-2024",
+    "nombre": "Plan de Emergencia",
+    "folderId": "1nR1cqH9-P-JYA1sbj9Hz1h0yEDGqbwHg",
+    "marcoLegal": "DS 594 Art. 42-43, Ley 16.744",
+    "materialSugerido": "Plan de emergencia de la obra o faena, plano de evacuación",
+    "puntos": [
+      "Tipos de emergencia contempladas: incendio, sismo, evacuación, derrame, accidente",
+      "Vías de evacuación y zonas de seguridad de la obra o faena",
+      "Roles del Comité de Emergencia: líder, encargado de conteo, primeros auxilios",
+      "Señal de alarma y procedimiento de evacuación",
+      "Punto de encuentro y conteo de personal",
+      "Números de emergencia y contactos internos",
+      "Simulacros y su periodicidad",
+      "Referencia: DS 594 Art. 42-43, Ley 16.744"
+    ]
+  },
+  {
+    "id": "espacios_confinados",
+    "codigo": "FOR-SSO-011",
+    "version": "0",
+    "fechaFormato": "27-08-2024",
+    "nombre": "Espacios Confinados",
+    "folderId": "1ydkZs2KXxtQQjQ7i2agYjJijwylzfUWr",
+    "marcoLegal": "DS 594 Art. 53-54, Guía Técnica de Espacios Confinados MINSAL",
+    "materialSugerido": "Permiso de entrada a espacios confinados, equipo detector de gases",
+    "puntos": [
+      "Definición de espacio confinado y ejemplos presentes en la faena",
+      "Riesgos asociados: atmósfera tóxica, deficiente en oxígeno o inflamable",
+      "Permiso de entrada a espacios confinados",
+      "Medición de gases previo al ingreso (O2, LEL, CO, H2S)",
+      "Ventilación forzada y monitoreo continuo durante la tarea",
+      "Roles: trabajador entrante, vigía (watcher) y supervisor de la tarea",
+      "Equipos de rescate y comunicación permanente",
+      "Referencia: DS 594 Art. 53-54, Guía Técnica de Espacios Confinados MINSAL"
+    ]
+  },
+  {
+    "id": "primeros_auxilios",
+    "codigo": "FOR-SSO-012",
+    "version": "0",
+    "fechaFormato": "27-08-2024",
+    "nombre": "Primeros Auxilios",
+    "folderId": "1OO7aBGYat3MspYzDXi8cY5P2XpkTfJJy",
+    "marcoLegal": "Ley 16.744, DS 594 Art. 41",
+    "materialSugerido": "Botiquín de primeros auxilios, maniquí de práctica RCP",
+    "puntos": [
+      "Evaluación primaria de la víctima: conciencia, respiración, pulso",
+      "Activación del sistema de emergencia (SAMU / Mutualidad)",
+      "Reanimación cardiopulmonar (RCP) básica",
+      "Manejo de hemorragias y heridas",
+      "Manejo de quemaduras y fracturas",
+      "Traslado de lesionados y posición de seguridad",
+      "Contenido mínimo del botiquín de primeros auxilios",
+      "Referencia: Ley 16.744, DS 594 Art. 41"
+    ]
+  },
+  {
+    "id": "prexor",
+    "codigo": "FOR-SSO-013",
+    "version": "0",
+    "fechaFormato": "27-08-2024",
+    "nombre": "Difusión Protocolo PREXOR",
+    "folderId": "187HCaRFqQlO_nf4NBXpdrHuWrJy021rM",
+    "marcoLegal": "Protocolo PREXOR (MINSAL/SUSESO), Ley 16.744",
+    "materialSugerido": "Protocolo PREXOR, informe de dosimetría/sonometría de la faena",
+    "puntos": [
+      "Objetivo del Protocolo de Exposición Ocupacional a Ruido (PREXOR)",
+      "Efectos de la exposición a ruido en la salud auditiva",
+      "Niveles de acción y límites permisibles de exposición",
+      "Mediciones de higiene industrial: dosimetrías y sonometrías",
+      "Uso obligatorio de protección auditiva: tapones y orejeras",
+      "Vigilancia de la salud auditiva mediante audiometrías",
+      "Rol del trabajador expuesto dentro del protocolo",
+      "Referencia: Protocolo PREXOR (Resolución Exenta MINSAL), Ley 16.744"
+    ]
+  },
+  {
+    "id": "tmert",
+    "codigo": "FOR-SSO-014",
+    "version": "0",
+    "fechaFormato": "02-09-2024",
+    "nombre": "Difusión Protocolo TMERT",
+    "folderId": "1x39ZnredmsTEoukf64WJcUz1IEt80iKh",
+    "marcoLegal": "Protocolo TMERT-EESS (MINSAL), Ley 16.744",
+    "materialSugerido": "Protocolo TMERT, lista de chequeo de tareas críticas",
+    "puntos": [
+      "Objetivo del Protocolo de Trastornos Musculoesqueléticos de Extremidades Superiores (TMERT)",
+      "Factores de riesgo: repetitividad, fuerza y posturas forzadas",
+      "Identificación de tareas críticas mediante lista de chequeo",
+      "Síntomas tempranos de TMERT y su reporte oportuno",
+      "Medidas de control: pausas, rotación de tareas, ajustes ergonómicos",
+      "Vigilancia de la salud musculoesquelética",
+      "Responsabilidades del trabajador y de la empresa",
+      "Referencia: Protocolo TMERT-EESS (MINSAL), Ley 16.744"
+    ]
+  },
+  {
+    "id": "mmc",
+    "codigo": "FOR-SSO-015",
+    "version": "0",
+    "fechaFormato": "27-08-2024",
+    "nombre": "Difusión Guía Técnica MMC",
+    "folderId": "1yXLF8DmMQV6yctrF7SrwBA0Yb0ylNqIj",
+    "marcoLegal": "Ley 20.001, Guía Técnica MMC MINSAL/SUSESO",
+    "materialSugerido": "Guía Técnica de Manejo Manual de Cargas, cartilla de levantamiento seguro",
+    "puntos": [
+      "Objetivo de la Guía Técnica para la Evaluación y Control de Riesgos de Manejo Manual de Cargas (MMC)",
+      "Límites de peso máximo recomendado (Ley 20.001, \"Ley del Saco\")",
+      "Técnicas correctas de levantamiento: espalda recta, uso de piernas, carga cerca del cuerpo",
+      "Uso de ayudas mecánicas: carros, grúas, transpaletas",
+      "Riesgos de lesión lumbar por manejo manual inadecuado",
+      "Evaluación de tareas de manejo manual de cargas",
+      "Prohibiciones y restricciones de peso según trabajador",
+      "Referencia: Ley 20.001, Guía Técnica MMC MINSAL/SUSESO"
+    ]
+  },
+  {
+    "id": "protocolo_uv",
+    "codigo": "FOR-SSO-016",
+    "version": "0",
+    "fechaFormato": "23-09-2024",
+    "nombre": "Protocolo UV",
+    "folderId": "1nWpwyZBi61lLRXQvFpoXobnvuRqvSRqe",
+    "marcoLegal": "Protocolo de Exposición Ocupacional a Radiación UV (MINSAL), Ley 16.744",
+    "materialSugerido": "Protocolo UV, índice de radiación UV de la zona",
+    "puntos": [
+      "Objetivo del Protocolo de Exposición Ocupacional a Radiación Ultravioleta (UV)",
+      "Índice de radiación UV y su variación horaria y estacional",
+      "Efectos en la piel (quemaduras, envejecimiento, cáncer) y en los ojos (fotoqueratitis)",
+      "Medidas de control: horarios de trabajo, sombra, ropa de manga larga",
+      "Uso de protector solar, lentes con filtro UV y protección de cuello",
+      "Autoexamen de piel y señales de alerta",
+      "Relevancia especial en la Región de Magallanes por el adelgazamiento de la capa de ozono",
+      "Referencia: Protocolo de Exposición Ocupacional a Radiación UV (MINSAL), Ley 16.744"
+    ]
+  }
+];
+
+  // ═══════════════════════════════════════════════════════
+  //  INICIALIZACIÓN
+  // ═══════════════════════════════════════════════════════
+  document.addEventListener('DOMContentLoaded', () => {
+    const hoy = new Date();
+    document.getElementById('fecha').value = hoy.toISOString().split('T')[0];
+    const hh = String(hoy.getHours()).padStart(2,'0');
+    const mm = String(hoy.getMinutes()).padStart(2,'0');
+    document.getElementById('hora_inicio').value = `${hh}:${mm}`;
+    renderCapacitaciones(CAPACITACIONES);
+    cargarDesdeStorage();
+    verificarLpdp();
+    window.addEventListener('offline', () => document.body.classList.add('offline'));
+    window.addEventListener('online', () => document.body.classList.remove('offline'));
+    if (!navigator.onLine) document.body.classList.add('offline');
+  });
+
+  // ═══════════════════════════════════════════════════════
+  //  PANTALLA MANUAL
+  // ═══════════════════════════════════════════════════════
+  function abrirManual() {
+    document.getElementById('pantalla-manual').classList.add('visible');
+    window.scrollTo(0, 0);
+  }
+  function cerrarManual() {
+    document.getElementById('pantalla-manual').classList.remove('visible');
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  SELECCIÓN DE CAPACITACIÓN
+  // ═══════════════════════════════════════════════════════
+  function filtrarCapacitaciones() {
+    const q = document.getElementById('input-buscar-cap').value.toLowerCase().trim();
+    const filtradas = q
+      ? CAPACITACIONES.filter(c => c.codigo.toLowerCase().includes(q) || c.nombre.toLowerCase().includes(q))
+      : CAPACITACIONES;
+    renderCapacitaciones(filtradas);
+  }
+
+  function renderCapacitaciones(lista) {
+    const cont = document.getElementById('lista-capacitaciones');
+    const count = document.getElementById('cap-count');
+    count.textContent = lista.length === CAPACITACIONES.length
+      ? `${lista.length} capacitaciones disponibles`
+      : `${lista.length} resultado${lista.length !== 1 ? 's' : ''}`;
+
+    cont.innerHTML = lista.map(c => `
+      <div class="cap-item ${capacitacionSeleccionada && capacitacionSeleccionada.id === c.id ? 'selected' : ''}" onclick="seleccionarCapacitacion('${c.id}')">
+        <span class="cap-badge">${c.codigo}</span>
+        <span class="cap-titulo">${c.nombre}</span>
+        <span class="cap-check">✓</span>
+      </div>
+    `).join('');
+  }
+
+  function seleccionarCapacitacion(id) {
+    const c = CAPACITACIONES.find(x => x.id === id);
+    if (!c) return;
+    capacitacionSeleccionada = c;
+    renderCapacitaciones(CAPACITACIONES.filter(x => {
+      const q = document.getElementById('input-buscar-cap').value.toLowerCase().trim();
+      return !q || x.codigo.toLowerCase().includes(q) || x.nombre.toLowerCase().includes(q);
+    }));
+    document.getElementById('datos-generales-wrap').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('datos-generales-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  NAVEGACIÓN POR PASOS
+  // ═══════════════════════════════════════════════════════
+  function irAPaso(n) {
+    if (n >= 1 && !capacitacionSeleccionada) { toast('Seleccione primero una capacitación', 'error'); return; }
+    document.getElementById(`paso${pasoActual}`).classList.remove('visible');
+    document.getElementById(`tab${pasoActual}`).classList.remove('active');
+    pasoActual = n;
+    document.getElementById(`paso${n}`).classList.add('visible');
+    document.getElementById(`tab${n}`).classList.add('active');
+    window.scrollTo(0, 0);
+    guardarEnStorage();
+    if (n === 1) renderPasoContenidos();
+    if (n === 3) construirResumen();
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  VALIDACIÓN PASO 0
+  // ═══════════════════════════════════════════════════════
+  function validarPaso0() {
+    if (!capacitacionSeleccionada) { toast('Seleccione una capacitación', 'error'); return; }
+    const obra = document.getElementById('obra').value.trim();
+    const fecha = document.getElementById('fecha').value;
+    const instructor = document.getElementById('instructor').value.trim();
+    if (!obra) { toast('Complete el campo Obra o Faena', 'error'); return; }
+    if (!fecha) { toast('Seleccione la fecha', 'error'); return; }
+    if (!instructor) { toast('Ingrese el nombre del instructor', 'error'); return; }
+    irAPaso(1);
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  PUNTOS A TRATAR (CONTENIDOS)
+  // ═══════════════════════════════════════════════════════
+  function renderPasoContenidos() {
+    const c = capacitacionSeleccionada;
+    if (!c) return;
+    document.getElementById('cap-banner-paso1').innerHTML = `
+      <span class="cap-badge">${c.codigo}</span>
+      <div class="cap-seleccionada-info">
+        <div class="cap-seleccionada-nombre">${c.nombre}</div>
+        <div class="cap-seleccionada-sub">${c.marcoLegal}</div>
+      </div>
+      <button class="btn-cambiar-cap" onclick="irAPaso(0)">Cambiar</button>
+    `;
+    const cont = document.getElementById('puntos-lista');
+    if (!cont.dataset.renderedFor || cont.dataset.renderedFor !== c.id) {
+      cont.innerHTML = c.puntos.map((p, i) => `
+        <div class="punto-item checked" id="punto-${i}" data-texto="${escapeAttr(p)}">
+          <div class="punto-check"></div><span>${p}</span>
+        </div>
+      `).join('');
+      cont.querySelectorAll('.punto-item').forEach(el => {
+        el.addEventListener('click', () => el.classList.toggle('checked'));
+      });
+      cont.dataset.renderedFor = c.id;
+      const matEl = document.getElementById('material_entregado');
+      if (!matEl.value) matEl.value = c.materialSugerido;
+    }
+  }
+
+  function escapeAttr(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  }
+
+  function getPuntosSeleccionados() {
+    const sel = [];
+    document.querySelectorAll('#puntos-lista .punto-item.checked').forEach(el => {
+      sel.push(el.querySelector('span').textContent);
+    });
+    return sel;
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  ASISTENTES
+  // ═══════════════════════════════════════════════════════
+  function agregarAsistente() {
+    const id = Date.now();
+    asistentes.push({ id, nombre: '', rut: '', cargo: '', firma: null, firmado: false, abierto: true });
+    renderAsistentes();
+    setTimeout(() => {
+      const inputs = document.querySelectorAll('.asistente-nombre-input');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }, 100);
+  }
+
+  function renderAsistentes() {
+    const cont = document.getElementById('lista-asistentes');
+    cont.innerHTML = '';
+    asistentes.forEach((a, idx) => {
+      const div = document.createElement('div');
+      div.className = 'asistente-card';
+      div.id = `asistente-card-${a.id}`;
+      div.innerHTML = `
+        <div class="asistente-header" onclick="toggleAsistente(${a.id})">
+          <div class="asistente-num ${a.firmado ? 'firmado' : ''}">${idx + 1}</div>
+          <div class="asistente-info">
+            <div class="asistente-nombre">${a.nombre || 'Asistente ' + (idx + 1)}</div>
+            <div class="asistente-rut">${a.rut || 'RUT no ingresado'}</div>
+          </div>
+          <div class="asistente-estado ${a.firmado ? 'firmado' : 'pendiente'}">${a.firmado ? '✓ Firmado' : 'Pendiente'}</div>
+        </div>
+        <div class="asistente-body ${a.abierto ? '' : 'hidden'}" id="body-${a.id}">
+          <div class="field">
+            <label>Nombre completo *</label>
+            <input type="text" class="asistente-nombre-input" placeholder="Nombre y apellido" value="${a.nombre}" oninput="actualizarAsistente(${a.id}, 'nombre', this.value)" style="font-size:16px;">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>RUT *</label>
+              <input type="text" placeholder="12.345.678-9" value="${a.rut}" oninput="actualizarAsistente(${a.id}, 'rut', this.value)" style="font-size:16px;">
+            </div>
+            <div class="field">
+              <label>Cargo</label>
+              <input type="text" placeholder="Ej: Electricista" value="${a.cargo}" oninput="actualizarAsistente(${a.id}, 'cargo', this.value)" style="font-size:16px;">
+            </div>
+          </div>
+          <div style="margin-top:4px; margin-bottom:6px; font-size:12px; font-weight:600; color:var(--texto-sec);">FIRMA *</div>
+          <div class="firma-container" id="fc-${a.id}">
+            <canvas id="canvas-${a.id}" height="140"></canvas>
+            ${!a.firma ? '<div class="firma-label">Firme aquí con el dedo</div>' : ''}
+          </div>
+          <div class="firma-actions">
+            <button class="btn-sm btn-limpiar" onclick="limpiarFirma(${a.id})">🗑 Limpiar</button>
+            <button class="btn-sm btn-confirmar" id="btn-confirmar-${a.id}" onclick="confirmarFirma(${a.id})">✓ Confirmar firma</button>
+            <button class="btn-sm btn-limpiar" style="color:var(--rojo);border-color:#ffcdd2;" onclick="eliminarAsistente(${a.id})">✕</button>
+          </div>
+        </div>
+      `;
+      cont.appendChild(div);
+      iniciarCanvas(a.id);
+      if (a.firma) {
+        const canvas = document.getElementById(`canvas-${a.id}`);
+        const img = new Image();
+        img.onload = () => canvas.getContext('2d').drawImage(img, 0, 0);
+        img.src = a.firma;
+      }
+    });
+  }
+
+  function toggleAsistente(id) {
+    const a = asistentes.find(x => x.id === id);
+    if (a) {
+      a.abierto = !a.abierto;
+      document.getElementById(`body-${id}`).classList.toggle('hidden', !a.abierto);
+    }
+  }
+
+  function actualizarAsistente(id, campo, valor) {
+    const a = asistentes.find(x => x.id === id);
+    if (a) a[campo] = valor;
+    const header = document.querySelector(`#asistente-card-${id} .asistente-nombre`);
+    const subheader = document.querySelector(`#asistente-card-${id} .asistente-rut`);
+    if (campo === 'nombre' && header) header.textContent = valor || 'Asistente';
+    if (campo === 'rut' && subheader) subheader.textContent = valor || 'RUT no ingresado';
+  }
+
+  function eliminarAsistente(id) {
+    asistentes = asistentes.filter(x => x.id !== id);
+    renderAsistentes();
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  CANVAS DE FIRMA
+  // ═══════════════════════════════════════════════════════
+  function iniciarCanvas(id) {
+    const canvas = document.getElementById(`canvas-${id}`);
+    if (!canvas) return;
+    const container = document.getElementById(`fc-${id}`);
+    canvas.width = container.offsetWidth || 300;
+    canvas.height = 140;
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#003B49'; ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    let drawing = false;
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      if (e.touches) return { x: (e.touches[0].clientX - rect.left) * scaleX, y: (e.touches[0].clientY - rect.top) * scaleY };
+      return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+    };
+    const start = (e) => {
+      e.preventDefault(); drawing = true;
+      const pos = getPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+      const label = canvas.parentElement.querySelector('.firma-label');
+      if (label) label.style.opacity = '0';
+    };
+    const draw = (e) => {
+      if (!drawing) return; e.preventDefault();
+      const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+    };
+    const end = (e) => {
+      if (!drawing) return; drawing = false; ctx.closePath();
+      const a = asistentes.find(x => x.id === id);
+      if (a) a.firmaTemp = canvas.toDataURL('image/png');
+    };
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', draw, { passive: false });
+    canvas.addEventListener('touchend', end);
+  }
+
+  function limpiarFirma(id) {
+    const canvas = document.getElementById(`canvas-${id}`);
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    const a = asistentes.find(x => x.id === id);
+    if (a) { a.firma = null; a.firmaTemp = null; a.firmado = false; }
+    const label = canvas.parentElement.querySelector('.firma-label');
+    if (label) label.style.opacity = '1';
+    renderNumeros();
+  }
+
+  function confirmarFirma(id) {
+    const a = asistentes.find(x => x.id === id);
+    if (!a) return;
+    if (!a.nombre.trim()) { toast('Ingrese el nombre del asistente', 'error'); return; }
+    if (!a.rut.trim()) { toast('Ingrese el RUT del asistente', 'error'); return; }
+    const canvasOrig = document.getElementById(`canvas-${id}`);
+    const data = canvasOrig.getContext('2d').getImageData(0, 0, canvasOrig.width, canvasOrig.height).data;
+    if (!data.some(v => v !== 0)) { toast('Por favor firme en el espacio indicado', 'error'); return; }
+    const canvasBlanco = document.createElement('canvas');
+    canvasBlanco.width = canvasOrig.width; canvasBlanco.height = canvasOrig.height;
+    const ctxB = canvasBlanco.getContext('2d');
+    ctxB.fillStyle = '#ffffff'; ctxB.fillRect(0, 0, canvasBlanco.width, canvasBlanco.height);
+    ctxB.drawImage(canvasOrig, 0, 0);
+    a.firma = canvasBlanco.toDataURL('image/png');
+    a.firmado = true; a.abierto = false;
+    renderAsistentes();
+    toast('✓ Firma confirmada', 'success');
+  }
+
+  function renderNumeros() {
+    asistentes.forEach(a => {
+      const num = document.querySelector(`#asistente-card-${a.id} .asistente-num`);
+      if (num) num.className = `asistente-num ${a.firmado ? 'firmado' : ''}`;
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  VALIDAR FIRMAS
+  // ═══════════════════════════════════════════════════════
+  function validarFirmas() {
+    if (asistentes.length === 0) { toast('Agregue al menos un asistente', 'error'); return; }
+    const sinFirmar = asistentes.filter(a => !a.firmado);
+    if (sinFirmar.length > 0) { toast(`${sinFirmar.length} asistente(s) sin confirmar firma`, 'error'); return; }
+    irAPaso(3);
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  RESUMEN
+  // ═══════════════════════════════════════════════════════
+  function construirResumen() {
+    const c = capacitacionSeleccionada;
+    const puntos = getPuntosSeleccionados();
+    const fecha = document.getElementById('fecha').value;
+    const fechaFmt = fecha ? new Date(fecha + 'T12:00:00').toLocaleDateString('es-CL', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) : '-';
+    document.getElementById('resumen-body').innerHTML = `
+      <div class="resumen-row"><span class="resumen-label">Capacitación</span><span class="resumen-valor">${c ? c.codigo + ' — ' + c.nombre : '-'}</span></div>
+      <div class="resumen-row"><span class="resumen-label">Obra / Faena</span><span class="resumen-valor">${document.getElementById('obra').value}</span></div>
+      <div class="resumen-row"><span class="resumen-label">Fecha</span><span class="resumen-valor">${fechaFmt}</span></div>
+      <div class="resumen-row"><span class="resumen-label">Instructor</span><span class="resumen-valor">${document.getElementById('instructor').value}</span></div>
+      <div class="resumen-row"><span class="resumen-label">Puntos tratados</span><span class="resumen-valor">${puntos.length} de ${c ? c.puntos.length : 0}</span></div>
+      <div class="resumen-row"><span class="resumen-label">Asistentes</span><span class="resumen-valor"><span class="badge badge-verde">✓ ${asistentes.filter(a=>a.firmado).length} con firma</span></span></div>
+    `;
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  GENERAR PDF
+  // ═══════════════════════════════════════════════════════
+  async function generarPDF() {
+    const c = capacitacionSeleccionada;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+    const PW = 215.9, PH = 279.4, ML = 12, MR = 12, W = PW - ML - MR;
+    const AZUL=[0,59,73], NARANJA=[207,69,32], AZULCL=[0,95,112], GRIS=[245,247,248], BORDE=[208,215,219], TEXTO=[26,36,38], TEXTSEC=[74,96,104];
+    let y = 0;
+    const trunc = (str, maxW, fs) => { if (!str) return ''; doc.setFontSize(fs); while (str.length > 1 && doc.getTextWidth(str) > maxW) str = str.slice(0,-1); return str; };
+    const celda = (label, valor, x, w, cy, h=10) => {
+      doc.setFillColor(248,250,251); doc.rect(x,cy,w,h,'F');
+      doc.setDrawColor(...BORDE); doc.setLineWidth(0.2); doc.rect(x,cy,w,h,'S');
+      doc.setFillColor(230,238,241); doc.rect(x,cy,w,4,'F');
+      doc.setFontSize(6); doc.setTextColor(...TEXTSEC); doc.setFont('helvetica','bold');
+      doc.text(label.toUpperCase(), x+1.5, cy+3);
+      doc.setFontSize(8.5); doc.setTextColor(...TEXTO); doc.setFont('helvetica','normal');
+      doc.text(trunc(valor||'',w-3,8.5), x+1.5, cy+h-2.5);
+    };
+    const celdaMultilinea = (label, valor, x, w, cy, fontSize=8.5, minH=14) => {
+      doc.setFontSize(fontSize); doc.setFont('helvetica','normal');
+      const lineas = (valor||'') ? doc.splitTextToSize(valor, w-4) : [''];
+      const altoLinea = fontSize * 0.42;
+      const h = Math.max(minH, lineas.length * altoLinea + 7);
+      doc.setFillColor(248,250,251); doc.rect(x,cy,w,h,'F');
+      doc.setDrawColor(...BORDE); doc.setLineWidth(0.2); doc.rect(x,cy,w,h,'S');
+      doc.setFillColor(230,238,241); doc.rect(x,cy,w,4,'F');
+      doc.setFontSize(6); doc.setTextColor(...TEXTSEC); doc.setFont('helvetica','bold');
+      doc.text(label.toUpperCase(), x+1.5, cy+3);
+      doc.setFontSize(fontSize); doc.setTextColor(...TEXTO); doc.setFont('helvetica','normal');
+      let ly = cy+7; lineas.forEach(l => { doc.text(l, x+1.5, ly); ly += altoLinea; });
+      return h;
+    };
+    const checkPageBreak = (necesario) => {
+      if (y + necesario > PH - 15) { doc.addPage(); y = 15; }
+    };
+    // Cabecera
+    doc.setFillColor(...AZUL); doc.rect(0,0,PW,22,'F');
+    doc.setFillColor(...NARANJA); doc.rect(0,22,PW,1.5,'F');
+    doc.setFillColor(...NARANJA); doc.circle(PW-18,11,8,'F');
+    doc.setFontSize(7); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold');
+    doc.text('SNR',PW-18,12.5,{align:'center'});
+    doc.setFontSize(13); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold');
+    doc.text('REGISTRO DE CAPACITACIÓN SSO',ML,10);
+    doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(200,220,225);
+    doc.text(`SENERCOM LIMITADA  |  ${c.codigo} Rev.: ${c.version}  |  Art. N°21 Decreto N°40 Ley 16.744`,ML,17);
+    y=26;
+    // Tema de la capacitación
+    doc.setFillColor(...AZUL); doc.rect(ML,y,W,6,'F');
+    doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+    doc.text('TEMA CAPACITACIÓN',ML+2,y+4.2); y+=7;
+    celda('Tema', c.nombre, ML, W, y, 10); y+=11;
+    const fecha=document.getElementById('fecha').value;
+    const fechaFmt=fecha?new Date(fecha+'T12:00:00').toLocaleDateString('es-CL'):'';
+    const c4=W/4;
+    celda('Fecha',fechaFmt,ML,c4,y); celda('Hora inicio',document.getElementById('hora_inicio').value,ML+c4,c4,y);
+    celda('Hora término',document.getElementById('hora_termino').value,ML+c4*2,c4,y);
+    celda('Lugar',document.getElementById('lugar').value,ML+c4*3,c4,y); y+=11;
+    const c3a=W*0.4, c3b=W*0.3, c3c=W-c3a-c3b;
+    celda('Obra o Faena',document.getElementById('obra').value,ML,c3a,y);
+    celda('Instructor',document.getElementById('instructor').value,ML+c3a,c3b,y);
+    celda('Cargo instructor',document.getElementById('cargo_instructor').value,ML+c3a+c3b,c3c,y); y+=11;
+    const altoMat=celdaMultilinea('Material entregado',document.getElementById('material_entregado').value,ML,W,y,8.5,12);
+    y+=altoMat+2;
+
+    // Contenidos tratados (puntos)
+    checkPageBreak(20);
+    doc.setFillColor(...AZUL); doc.rect(ML,y,W,6,'F');
+    doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+    doc.text('CONTENIDOS TRATADOS',ML+2,y+4.2); y+=7;
+    const puntos = getPuntosSeleccionados();
+    doc.setFontSize(8);
+    puntos.forEach((p) => {
+      const lineas = doc.splitTextToSize(p, W - 10);
+      const alto = Math.max(6, lineas.length * 3.6 + 2.5);
+      checkPageBreak(alto);
+      doc.setFillColor(248,250,251); doc.rect(ML,y,W,alto,'F');
+      doc.setDrawColor(...BORDE); doc.setLineWidth(0.15); doc.rect(ML,y,W,alto,'S');
+      doc.setDrawColor(...AZUL); doc.setLineWidth(0.4); doc.rect(ML+1.5,y+1.5,3,3,'S');
+      doc.setFontSize(6); doc.setTextColor(...AZUL); doc.setFont('helvetica','bold'); doc.text('✓',ML+2,y+4);
+      doc.setFontSize(8); doc.setTextColor(...TEXTO); doc.setFont('helvetica','normal');
+      let ly = y + 4;
+      lineas.forEach(l => { doc.text(l, ML+7, ly); ly += 3.6; });
+      y += alto + 1;
+    });
+    const obs = document.getElementById('observaciones').value.trim();
+    if (obs) {
+      checkPageBreak(14);
+      const altoObs = celdaMultilinea('Observaciones adicionales', obs, ML, W, y, 8, 12);
+      y += altoObs + 2;
+    }
+
+    // Asistentes
+    checkPageBreak(30);
+    y+=2;
+    doc.setFillColor(...AZUL); doc.rect(ML,y,W,6,'F');
+    doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+    doc.text('REGISTRO DE ASISTENTES',ML+2,y+4.2); y+=7;
+    const tCols=[8,55,28,35,0]; tCols[4]=W-tCols.slice(0,4).reduce((a,b)=>a+b,0);
+    const tHeaders=['N°','Nombre y Apellido','RUT','Cargo','Firma'];
+    const rowHT=18;
+    const dibujarEncabezadoTabla = () => {
+      let xh=ML;
+      tHeaders.forEach((h,i)=>{
+        doc.setFillColor(...AZULCL); doc.rect(xh,y,tCols[i],6,'F');
+        doc.setFontSize(6.5); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+        doc.text(h,xh+tCols[i]/2,y+4.2,{align:'center'}); xh+=tCols[i];
+      }); y+=6;
+    };
+    dibujarEncabezadoTabla();
+    for (let i=0;i<asistentes.length;i++) {
+      if (y + rowHT > PH - 20) { doc.addPage(); y = 15; dibujarEncabezadoTabla(); }
+      const a=asistentes[i], fy=y;
+      const bg=i%2===0?[255,255,255]:[248,250,251];
+      doc.setFillColor(...bg); doc.rect(ML,fy,W,rowHT,'F');
+      doc.setDrawColor(...BORDE); doc.setLineWidth(0.15); doc.rect(ML,fy,W,rowHT,'S');
+      let xc=ML;
+      tCols.forEach((w,ci)=>{
+        doc.setDrawColor(...BORDE); doc.setLineWidth(0.15); doc.rect(xc,fy,w,rowHT,'S');
+        if (ci===0) {
+          doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(...AZUL);
+          doc.text(String(i+1),xc+w/2,fy+rowHT/2+1,{align:'center'});
+        } else {
+          doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(...TEXTO);
+          if (ci===1) doc.text(trunc(a.nombre||'',w-2,7),xc+1.5,fy+5);
+          if (ci===2) doc.text(trunc(a.rut||'',w-2,7),xc+1.5,fy+5);
+          if (ci===3) doc.text(trunc(a.cargo||'',w-2,7),xc+1.5,fy+5);
+          if (ci===4&&a.firma) { try { doc.addImage(a.firma,'PNG',xc+1,fy+1,w-2,rowHT-2); } catch(e){} }
+        }
+        xc+=w;
+      });
+      y += rowHT;
+    }
+    // Pie
+    if (y + 16 > PH - 15) { doc.addPage(); y = 15; }
+    y+=4;
+    doc.setFillColor(...GRIS); doc.rect(ML,y,W,12,'F');
+    doc.setDrawColor(...BORDE); doc.setLineWidth(0.2); doc.rect(ML,y,W,12,'S');
+    doc.setFontSize(6.5); doc.setFont('helvetica','italic'); doc.setTextColor(...TEXTSEC);
+    doc.text('Los firmantes declaran haber recibido instrucción de acuerdo al art. N°21 Decreto N°40 de la Ley 16.744.',PW/2,y+5,{align:'center'});
+    doc.setFont('helvetica','normal'); doc.setTextColor(...AZUL);
+    doc.text(`Generado: ${new Date().toLocaleString('es-CL')}  |  SENERCOM Limitada`,PW/2,y+10,{align:'center'});
+    return doc;
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  NOMBRE DE ARCHIVO
+  // ═══════════════════════════════════════════════════════
+  function construirNombreArchivo() {
+    const c = capacitacionSeleccionada;
+    const fecha = document.getElementById('fecha').value.replace(/-/g,'');
+    const obra = document.getElementById('obra').value.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ ]/g,'').trim().replace(/\s+/g,'').substring(0,25);
+    const nombreCorto = c.nombre.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ ]/g,'').trim().replace(/\s+/g,'').substring(0,30);
+    return `${c.codigo}_${nombreCorto}_${fecha}${obra ? '_' + obra : ''}.pdf`;
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  GOOGLE DRIVE
+  // ═══════════════════════════════════════════════════════
+  function iniciarSubida() {
+    if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID==='TU_GOOGLE_CLIENT_ID_AQUI') { mostrarInstruccionesConfig(); return; }
+    if (!accessToken) { autorizarDrive(); } else { subirArchivo(); }
+  }
+  function autorizarDrive() {
+    mostrarEstado('loading','🔑 Autorizando con Google...','Se abrirá una ventana de Google para dar permiso');
+    tokenCliente = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID, scope: SCOPES,
+      callback: (resp) => {
+        if (resp.error) { mostrarEstado('error','✗ Error de autorización',resp.error); return; }
+        accessToken = resp.access_token;
+        subirArchivo();
+      }
+    });
+    tokenCliente.requestAccessToken();
+  }
+  async function subirArchivo() {
+    mostrarEstado('loading','⏳ Generando PDF...','Espere mientras se procesa el registro');
+    try {
+      const c = capacitacionSeleccionada;
+      const doc = await generarPDF();
+      const nombre = construirNombreArchivo();
+      const folderId = c.folderId;
+      mostrarEstado('loading','☁️ Subiendo a Google Drive...',`Archivo: ${nombre}`);
+      const pdfBlob = doc.output('blob');
+      const metadata = { name: nombre, parents: [folderId], mimeType: 'application/pdf' };
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(metadata)],{type:'application/json'}));
+      form.append('file', pdfBlob);
+      const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{
+        method:'POST', headers:{Authorization:`Bearer ${accessToken}`}, body:form
+      });
+      if (!res.ok) throw new Error(`Error ${res.status}: ${await res.text()}`);
+      const data = await res.json();
+      doc.save(nombre);
+      mostrarResultadoExito(nombre, c.nombre);
+      limpiarStorage();
+    } catch(err) {
+      console.error(err);
+      mostrarEstado('error','✗ Error al subir', err.message||'Intente nuevamente');
+    }
+  }
+  function mostrarInstruccionesConfig() {
+    document.getElementById('resultado-container').style.display='block';
+    document.getElementById('resumen-container').style.display='none';
+    document.getElementById('resultado-container').innerHTML=`
+      <div class="upload-status pending"><div class="upload-icon">⚙️</div><div class="upload-msg">Configuración requerida</div><div class="upload-sub">Configure el Client ID de Google para subir automáticamente.</div></div>
+      <div class="info-box"><strong>Mientras tanto, puede guardar el PDF localmente.</strong></div>
+      <button class="btn-primary" onclick="guardarLocalSolo()">📄 Guardar PDF en este dispositivo</button>
+      <button class="btn-secondary" onclick="mostrarResumen()">← Volver</button>`;
+  }
+  async function guardarLocalSolo() {
+    try {
+      mostrarEstado('loading','⏳ Generando PDF...','Espere un momento');
+      const doc = await generarPDF();
+      const nombre = construirNombreArchivo();
+      doc.save(nombre);
+      mostrarResultadoLocal(nombre);
+    } catch(err) { mostrarEstado('error','✗ Error',err.message); }
+  }
+  function mostrarEstado(tipo,msg,sub) {
+    document.getElementById('resultado-container').style.display='block';
+    document.getElementById('resumen-container').style.display='none';
+    const iconos={loading:'⏳',success:'✅',error:'❌',pending:'⚠️'};
+    const botonEscape=(tipo==='error'||tipo==='loading')?`<button class="btn-secondary" style="margin-top:14px;" onclick="mostrarResumen()">← Volver</button>`:'';
+    document.getElementById('resultado-container').innerHTML=`<div class="upload-status ${tipo}"><div class="upload-icon">${iconos[tipo]}</div><div class="upload-msg">${msg}</div><div class="upload-sub">${sub}</div></div>${botonEscape}`;
+  }
+  function mostrarResumen() {
+    document.getElementById('resultado-container').style.display='none';
+    document.getElementById('resumen-container').style.display='block';
+  }
+  function mostrarResultadoExito(nombre,nombreCapacitacion) {
+    document.getElementById('resultado-container').innerHTML=`
+      <div class="upload-status success"><div class="upload-icon">✅</div><div class="upload-msg">¡Registro guardado exitosamente!</div><div class="upload-sub">Archivo: ${nombre}</div></div>
+      <div class="card"><div class="resumen-row"><span class="resumen-label">Capacitación</span><span class="resumen-valor">${nombreCapacitacion}</span></div><div class="resumen-row"><span class="resumen-label">Ubicación</span><span class="resumen-valor">Google Drive / Capacitaciones</span></div><div class="resumen-row"><span class="resumen-label">Archivo</span><span class="resumen-valor" style="font-size:12px">${nombre}</span></div><div class="resumen-row"><span class="resumen-label">Copia local</span><span class="resumen-valor"><span class="badge badge-verde">✓ Descargada</span></span></div></div>
+      <button class="btn-primary btn-naranja" onclick="nuevaCapacitacion()">+ Nueva capacitación</button>`;
+  }
+  function mostrarResultadoLocal(nombre) {
+    document.getElementById('resultado-container').style.display='block';
+    document.getElementById('resumen-container').style.display='none';
+    document.getElementById('resultado-container').innerHTML=`
+      <div class="upload-status success"><div class="upload-icon">📄</div><div class="upload-msg">PDF guardado correctamente</div><div class="upload-sub">${nombre}</div></div>
+      <div class="info-box" style="margin-top:12px;">Recuerde subir manualmente este archivo a la subcarpeta de Drive correspondiente cuando tenga conexión.</div>
+      <button class="btn-primary" style="background:var(--azul-claro);margin-top:8px;" onclick="volverAFirmas()">✍️ Agregar más asistentes</button>
+      <button class="btn-primary btn-naranja" style="margin-top:8px;" onclick="nuevaCapacitacion()">+ Nueva capacitación</button>`;
+  }
+  function volverAFirmas() {
+    document.getElementById('resultado-container').style.display='none';
+    document.getElementById('resumen-container').style.display='block';
+    irAPaso(2); window.scrollTo(0,0);
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  NUEVA CAPACITACIÓN
+  // ═══════════════════════════════════════════════════════
+  function nuevaCapacitacion() {
+    try {
+      asistentes=[]; capacitacionSeleccionada=null; accessToken=null;
+      ['obra','lugar','instructor','cargo_instructor','material_entregado','observaciones'].forEach(id=>{
+        const el=document.getElementById(id); if(el) el.value='';
+      });
+      const hoy=new Date();
+      const fechaEl=document.getElementById('fecha'); if(fechaEl) fechaEl.value=hoy.toISOString().split('T')[0];
+      const hh=String(hoy.getHours()).padStart(2,'0'), mm=String(hoy.getMinutes()).padStart(2,'0');
+      const hiEl=document.getElementById('hora_inicio'); if(hiEl) hiEl.value=hh+':'+mm;
+      const htEl=document.getElementById('hora_termino'); if(htEl) htEl.value='';
+      document.getElementById('input-buscar-cap').value='';
+      document.getElementById('datos-generales-wrap').style.display='none';
+      document.getElementById('puntos-lista').dataset.renderedFor = '';
+      renderCapacitaciones(CAPACITACIONES);
+      renderAsistentes();
+      const resCont=document.getElementById('resultado-container');
+      const resCont2=document.getElementById('resumen-container');
+      if(resCont) resCont.style.display='none';
+      if(resCont2) resCont2.style.display='block';
+      limpiarStorage(); irAPaso(0); window.scrollTo(0,0);
+      toast('✓ Lista para una nueva capacitación','success');
+    } catch(err) { limpiarStorage(); window.location.reload(); }
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  PERSISTENCIA LOCAL
+  // ═══════════════════════════════════════════════════════
+  function guardarEnStorage() {
+    try {
+      const estado={
+        obra:document.getElementById('obra').value, fecha:document.getElementById('fecha').value,
+        lugar:document.getElementById('lugar').value, hora_inicio:document.getElementById('hora_inicio').value,
+        hora_termino:document.getElementById('hora_termino').value, instructor:document.getElementById('instructor').value,
+        cargo_instructor:document.getElementById('cargo_instructor').value,
+        material_entregado:document.getElementById('material_entregado').value,
+        observaciones:document.getElementById('observaciones').value,
+        capacitacionId: capacitacionSeleccionada ? capacitacionSeleccionada.id : null,
+        puntosDesmarcados: Array.from(document.querySelectorAll('#puntos-lista .punto-item:not(.checked)')).map(el=>el.querySelector('span').textContent),
+        asistentes:asistentes.map(a=>({...a,firmaTemp:undefined}))
+      };
+      localStorage.setItem('senercom_capacitacion_sso',JSON.stringify(estado));
+    } catch(e){}
+  }
+  function cargarDesdeStorage() {
+    try {
+      const raw=localStorage.getItem('senercom_capacitacion_sso'); if(!raw) return;
+      const e=JSON.parse(raw);
+      if(e.obra) document.getElementById('obra').value=e.obra;
+      if(e.fecha) document.getElementById('fecha').value=e.fecha;
+      if(e.lugar) document.getElementById('lugar').value=e.lugar;
+      if(e.hora_inicio) document.getElementById('hora_inicio').value=e.hora_inicio;
+      if(e.hora_termino) document.getElementById('hora_termino').value=e.hora_termino;
+      if(e.instructor) document.getElementById('instructor').value=e.instructor;
+      if(e.cargo_instructor) document.getElementById('cargo_instructor').value=e.cargo_instructor;
+      if(e.material_entregado) document.getElementById('material_entregado').value=e.material_entregado;
+      if(e.observaciones) document.getElementById('observaciones').value=e.observaciones;
+      if(e.capacitacionId) {
+        const c = CAPACITACIONES.find(x => x.id === e.capacitacionId);
+        if (c) {
+          seleccionarCapacitacion(c.id);
+          setTimeout(() => {
+            renderPasoContenidos();
+            if (e.puntosDesmarcados && e.puntosDesmarcados.length) {
+              document.querySelectorAll('#puntos-lista .punto-item').forEach(el=>{
+                if (e.puntosDesmarcados.includes(el.querySelector('span').textContent)) el.classList.remove('checked');
+              });
+            }
+          }, 120);
+        }
+      }
+      if(e.asistentes&&e.asistentes.length) { asistentes=e.asistentes; renderAsistentes(); }
+    } catch(e){}
+  }
+  function limpiarStorage() { try { localStorage.removeItem('senercom_capacitacion_sso'); } catch(e){} }
+
+  // ═══════════════════════════════════════════════════════
+  //  FORZAR ACTUALIZACIÓN
+  // ═══════════════════════════════════════════════════════
+  async function forzarActualizacion() {
+    try {
+      if('caches' in window) { const keys=await caches.keys(); await Promise.all(keys.map(k=>caches.delete(k))); }
+      if('serviceWorker' in navigator) { const regs=await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r=>r.unregister())); }
+      limpiarStorage();
+    } catch(e){ console.warn('Error limpiando caché:',e); }
+    window.location.reload(true);
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  LPDP — PROTECCIÓN DE DATOS PERSONALES
+  // ═══════════════════════════════════════════════════════
+  function habilitarLpdpBtn() {
+    const checked = document.getElementById('lpdp-check').checked;
+    const btn = document.getElementById('lpdp-btn');
+    btn.disabled = !checked;
+    btn.style.background = checked ? '#003B49' : '#9bb0b6';
+    btn.style.cursor = checked ? 'pointer' : 'not-allowed';
+  }
+  function aceptarLpdp() {
+    try { localStorage.setItem('senercom_lpdp_ok', '1'); } catch(e) {}
+    document.getElementById('lpdp-banner').style.display = 'none';
+  }
+  function verificarLpdp() {
+    try {
+      if (!localStorage.getItem('senercom_lpdp_ok')) {
+        const banner = document.getElementById('lpdp-banner');
+        banner.style.display = 'flex';
+      }
+    } catch(e) {}
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  TOAST
+  // ═══════════════════════════════════════════════════════
+  function toast(msg, tipo) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = tipo ? tipo : '';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ═══════════════════════════════════════════════════════
+  //  SERVICE WORKER
+  // ═══════════════════════════════════════════════════════
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(e => console.warn('SW error:', e));
+    });
+  }
+  </script>
+</body>
+</html>
