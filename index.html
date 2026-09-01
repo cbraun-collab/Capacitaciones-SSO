@@ -578,6 +578,20 @@
 
     <!-- PASO 3: ASISTENTES Y FIRMAS -->
     <div class="section" id="paso2">
+      <div class="card" id="card-firma-instructor">
+        <div class="card-title" data-icon="🖊️">Firma del instructor / relator</div>
+        <div class="info-box" style="margin-bottom:10px;">Antes de registrar a los asistentes, el instructor o relator debe firmar la capacitación dictada.</div>
+        <div style="font-size:13px;font-weight:600;color:var(--texto-sec);margin-bottom:2px;" id="instructor-firma-nombre"></div>
+        <div class="asistente-estado" id="instructor-firma-estado" style="margin-bottom:4px;"></div>
+        <div class="firma-container" id="fc-instructor">
+          <canvas id="canvas-instructor" height="140"></canvas>
+          <div class="firma-label" id="firma-label-instructor">Firme aquí con el dedo</div>
+        </div>
+        <div class="firma-actions">
+          <button class="btn-sm btn-limpiar" onclick="limpiarFirmaInstructor()">🗑 Limpiar</button>
+          <button class="btn-sm btn-confirmar" id="btn-confirmar-instructor" onclick="confirmarFirmaInstructor()">✓ Confirmar firma</button>
+        </div>
+      </div>
       <div class="info-box" id="firma-info">Cada asistente debe ingresar sus datos y firmar en el espacio indicado (tablet o celular).</div>
       <div id="lista-asistentes"></div>
       <button class="btn-agregar" onclick="agregarAsistente()">
@@ -677,7 +691,7 @@
           <li>Abre la app y busca/selecciona el tipo de capacitación a dictar.</li>
           <li>Completa Obra/Faena, fecha, horario, lugar e instructor(es).</li>
           <li>Avanza a <strong>Contenidos</strong> y revisa/marca los puntos tratados. Puede agregar material entregado y observaciones.</li>
-          <li>Avanza a <strong>Firmas</strong>.</li>
+          <li>Avanza a <strong>Firmas</strong> y firma primero como instructor/relator en el recuadro superior ("Confirmar firma").</li>
         </ol>
         <p><strong>Cada asistente (durante o al final de la capacitación):</strong></p>
         <ol>
@@ -768,6 +782,9 @@
   let pasoActual = 0;
   let capacitacionSeleccionada = null;
   let asistentes = [];
+  let firmaInstructor = null;
+  let firmaInstructorConfirmada = false;
+  let canvasInstructorInit = false;
 
   const GOOGLE_CLIENT_ID = '72369192874-rgv4vqjl243p39fv0dntkl5a4m13s8k6.apps.googleusercontent.com';
   const SCOPES = 'https://www.googleapis.com/auth/drive.file';
@@ -1184,6 +1201,7 @@
     window.scrollTo(0, 0);
     guardarEnStorage();
     if (n === 1) renderPasoContenidos();
+    if (n === 2) setTimeout(prepararFirmaInstructor, 0);
     if (n === 3) construirResumen();
   }
 
@@ -1404,6 +1422,63 @@
     toast('✓ Firma confirmada', 'success');
   }
 
+  // ═══════════════════════════════════════════════════════
+  //  FIRMA DEL INSTRUCTOR / RELATOR
+  // ═══════════════════════════════════════════════════════
+  function prepararFirmaInstructor() {
+    const nombre = document.getElementById('instructor').value.trim();
+    const cargo = document.getElementById('cargo_instructor').value.trim();
+    document.getElementById('instructor-firma-nombre').textContent = nombre
+      ? `${nombre}${cargo ? ' — ' + cargo : ''}`
+      : 'Instructor no especificado (vuelva al paso anterior)';
+    actualizarEstadoFirmaInstructor();
+    if (!canvasInstructorInit) {
+      iniciarCanvas('instructor');
+      canvasInstructorInit = true;
+      if (firmaInstructor) {
+        const canvas = document.getElementById('canvas-instructor');
+        const img = new Image();
+        img.onload = () => canvas.getContext('2d').drawImage(img, 0, 0);
+        img.src = firmaInstructor;
+        const label = document.getElementById('firma-label-instructor');
+        if (label) label.style.opacity = '0';
+      }
+    }
+  }
+
+  function actualizarEstadoFirmaInstructor() {
+    const el = document.getElementById('instructor-firma-estado');
+    if (!el) return;
+    el.textContent = firmaInstructorConfirmada ? '✓ Firmado' : 'Pendiente';
+    el.className = `asistente-estado ${firmaInstructorConfirmada ? 'firmado' : 'pendiente'}`;
+  }
+
+  function limpiarFirmaInstructor() {
+    const canvas = document.getElementById('canvas-instructor');
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    firmaInstructor = null; firmaInstructorConfirmada = false;
+    const label = document.getElementById('firma-label-instructor');
+    if (label) label.style.opacity = '1';
+    actualizarEstadoFirmaInstructor();
+  }
+
+  function confirmarFirmaInstructor() {
+    const nombre = document.getElementById('instructor').value.trim();
+    if (!nombre) { toast('Ingrese el nombre del instructor en el paso anterior', 'error'); return; }
+    const canvasOrig = document.getElementById('canvas-instructor');
+    const data = canvasOrig.getContext('2d').getImageData(0, 0, canvasOrig.width, canvasOrig.height).data;
+    if (!data.some(v => v !== 0)) { toast('Por favor firme en el espacio indicado', 'error'); return; }
+    const canvasBlanco = document.createElement('canvas');
+    canvasBlanco.width = canvasOrig.width; canvasBlanco.height = canvasOrig.height;
+    const ctxB = canvasBlanco.getContext('2d');
+    ctxB.fillStyle = '#ffffff'; ctxB.fillRect(0, 0, canvasBlanco.width, canvasBlanco.height);
+    ctxB.drawImage(canvasOrig, 0, 0);
+    firmaInstructor = canvasBlanco.toDataURL('image/png');
+    firmaInstructorConfirmada = true;
+    actualizarEstadoFirmaInstructor();
+    toast('✓ Firma del instructor confirmada', 'success');
+  }
+
   function renderNumeros() {
     asistentes.forEach(a => {
       const num = document.querySelector(`#asistente-card-${a.id} .asistente-num`);
@@ -1415,6 +1490,7 @@
   //  VALIDAR FIRMAS
   // ═══════════════════════════════════════════════════════
   function validarFirmas() {
+    if (!firmaInstructorConfirmada) { toast('Falta confirmar la firma del instructor / relator', 'error'); return; }
     if (asistentes.length === 0) { toast('Agregue al menos un asistente', 'error'); return; }
     const sinFirmar = asistentes.filter(a => !a.firmado);
     if (sinFirmar.length > 0) { toast(`${sinFirmar.length} asistente(s) sin confirmar firma`, 'error'); return; }
@@ -1433,7 +1509,7 @@
       <div class="resumen-row"><span class="resumen-label">Capacitación</span><span class="resumen-valor">${c ? c.codigo + ' — ' + c.nombre : '-'}</span></div>
       <div class="resumen-row"><span class="resumen-label">Obra / Faena</span><span class="resumen-valor">${document.getElementById('obra').value}</span></div>
       <div class="resumen-row"><span class="resumen-label">Fecha</span><span class="resumen-valor">${fechaFmt}</span></div>
-      <div class="resumen-row"><span class="resumen-label">Instructor</span><span class="resumen-valor">${document.getElementById('instructor').value}</span></div>
+      <div class="resumen-row"><span class="resumen-label">Instructor</span><span class="resumen-valor">${document.getElementById('instructor').value} <span class="badge ${firmaInstructorConfirmada ? 'badge-verde' : 'badge-naranja'}">${firmaInstructorConfirmada ? '✓ Firmado' : 'Sin firma'}</span></span></div>
       <div class="resumen-row"><span class="resumen-label">Puntos tratados</span><span class="resumen-valor">${puntos.length} de ${c ? c.puntos.length : 0}</span></div>
       <div class="resumen-row"><span class="resumen-label">Asistentes</span><span class="resumen-valor"><span class="badge badge-verde">✓ ${asistentes.filter(a=>a.firmado).length} con firma</span></span></div>
     `;
@@ -1473,6 +1549,19 @@
       let ly = cy+7; lineas.forEach(l => { doc.text(l, x+1.5, ly); ly += altoLinea; });
       return h;
     };
+    const celdaFirma = (label, firmaData, x, w, cy, h=16) => {
+      doc.setFillColor(248,250,251); doc.rect(x,cy,w,h,'F');
+      doc.setDrawColor(...BORDE); doc.setLineWidth(0.2); doc.rect(x,cy,w,h,'S');
+      doc.setFillColor(230,238,241); doc.rect(x,cy,w,4,'F');
+      doc.setFontSize(6); doc.setTextColor(...TEXTSEC); doc.setFont('helvetica','bold');
+      doc.text(label.toUpperCase(), x+1.5, cy+3);
+      if (firmaData) {
+        try { doc.addImage(firmaData,'PNG',x+2,cy+4.5,w-4,h-6); } catch(e){}
+      } else {
+        doc.setFontSize(7.5); doc.setTextColor(...TEXTSEC); doc.setFont('helvetica','italic');
+        doc.text('Sin firma', x+w/2, cy+h/2+2, {align:'center'});
+      }
+    };
     const checkPageBreak = (necesario) => {
       if (y + necesario > PH - 15) { doc.addPage(); y = 15; }
     };
@@ -1498,10 +1587,12 @@
     celda('Fecha',fechaFmt,ML,c4,y); celda('Hora inicio',document.getElementById('hora_inicio').value,ML+c4,c4,y);
     celda('Hora término',document.getElementById('hora_termino').value,ML+c4*2,c4,y);
     celda('Lugar',document.getElementById('lugar').value,ML+c4*3,c4,y); y+=11;
-    const c3a=W*0.4, c3b=W*0.3, c3c=W-c3a-c3b;
+    const c3a=W*0.32, c3b=W*0.24, c3c=W-c3a-c3b;
     celda('Obra o Faena',document.getElementById('obra').value,ML,c3a,y);
     celda('Instructor',document.getElementById('instructor').value,ML+c3a,c3b,y);
     celda('Cargo instructor',document.getElementById('cargo_instructor').value,ML+c3a+c3b,c3c,y); y+=11;
+    celdaFirma('Firma Instructor / Relator', firmaInstructor, ML, W, y, 16);
+    y+=16+2;
     const altoMat=celdaMultilinea('Material entregado',document.getElementById('material_entregado').value,ML,W,y,8.5,12);
     y+=altoMat+2;
 
@@ -1697,6 +1788,12 @@
   function nuevaCapacitacion() {
     try {
       asistentes=[]; capacitacionSeleccionada=null; accessToken=null;
+      firmaInstructor=null; firmaInstructorConfirmada=false; canvasInstructorInit=false;
+      const canvasInstr=document.getElementById('canvas-instructor');
+      if (canvasInstr) canvasInstr.getContext('2d').clearRect(0,0,canvasInstr.width,canvasInstr.height);
+      const labelInstr=document.getElementById('firma-label-instructor');
+      if (labelInstr) labelInstr.style.opacity='1';
+      actualizarEstadoFirmaInstructor();
       ['obra','lugar','instructor','cargo_instructor','material_entregado','observaciones'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value='';
       });
@@ -1733,6 +1830,8 @@
         observaciones:document.getElementById('observaciones').value,
         capacitacionId: capacitacionSeleccionada ? capacitacionSeleccionada.id : null,
         puntosDesmarcados: Array.from(document.querySelectorAll('#puntos-lista .punto-item:not(.checked)')).map(el=>el.querySelector('span').textContent),
+        firmaInstructor: firmaInstructor,
+        firmaInstructorConfirmada: firmaInstructorConfirmada,
         asistentes:asistentes.map(a=>({...a,firmaTemp:undefined}))
       };
       localStorage.setItem('senercom_capacitacion_sso',JSON.stringify(estado));
@@ -1766,6 +1865,7 @@
         }
       }
       if(e.asistentes&&e.asistentes.length) { asistentes=e.asistentes; renderAsistentes(); }
+      if(e.firmaInstructor) { firmaInstructor=e.firmaInstructor; firmaInstructorConfirmada=!!e.firmaInstructorConfirmada; }
     } catch(e){}
   }
   function limpiarStorage() { try { localStorage.removeItem('senercom_capacitacion_sso'); } catch(e){} }
