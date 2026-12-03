@@ -796,6 +796,32 @@
 
   <!-- SCRIPTS -->
   <script>
+  // ── Códigos ISO de la app y del formato (listado maestro FOR-SGC-005) ──
+  const CODIGO_APP = 'PWA-SSO-001', CODIGO_FORMATO = '', REV_APP = '0', FECHA_REV_APP = '03-12-2026';
+  // Encabezado común de los PDF: fondo blanco, logo, título, código del formato y de la app, revisión y fecha
+  function encabezadoISO(doc, titulo, sub, PW, ML, alto, formato, revFormato) {
+    formato = formato || CODIGO_FORMATO;
+    doc.setFillColor(255, 255, 255); doc.rect(0, 0, PW, alto, 'F');
+    doc.setFillColor(207, 69, 32); doc.rect(0, alto, PW, 1.5, 'F');
+    let tx = ML;
+    const logoEl = document.querySelector('.logo-header-img');
+    if (logoEl && logoEl.complete && logoEl.naturalWidth) {
+      try {
+        const cv = document.createElement('canvas'); cv.width = 240; cv.height = Math.round(240 * logoEl.naturalHeight / logoEl.naturalWidth);
+        const cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(logoEl, 0, 0, cv.width, cv.height);
+        const lh = Math.min(alto - 6, 18), lw = lh * cv.width / cv.height;
+        doc.addImage(cv.toDataURL('image/png'), 'PNG', ML, (alto - lh) / 2, lw, lh); tx = ML + lw + 4;
+      } catch (e) {}
+    }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(0, 59, 73); doc.text(titulo, tx, alto / 2 - 1);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(74, 96, 104); doc.text(sub || 'SENERCOM LIMITADA', tx, alto / 2 + 5);
+    const xr = PW - ML;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(207, 69, 32);
+    if (formato) doc.text(formato + '  REV ' + (revFormato != null ? revFormato : REV_APP), xr, alto / 2 - 2, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(74, 96, 104);
+    doc.text(CODIGO_APP + '  REV ' + REV_APP + '  ' + FECHA_REV_APP, xr, alto / 2 + (formato ? 3 : 0), { align: 'right' });
+  }
+
   // ═══════════════════════════════════════════════════════
   //  DATOS GLOBALES
   // ═══════════════════════════════════════════════════════
@@ -1586,16 +1612,8 @@
       if (y + necesario > PH - 15) { doc.addPage(); y = 15; }
     };
     // Cabecera
-    doc.setFillColor(...AZUL); doc.rect(0,0,PW,22,'F');
-    doc.setFillColor(...NARANJA); doc.rect(0,22,PW,1.5,'F');
-    doc.setFillColor(...NARANJA); doc.circle(PW-18,11,8,'F');
-    doc.setFontSize(7); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold');
-    doc.text('SNR',PW-18,12.5,{align:'center'});
-    doc.setFontSize(13); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold');
-    doc.text('REGISTRO DE CAPACITACIÓN SSO',ML,10);
-    doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(200,220,225);
-    doc.text(`SENERCOM LIMITADA  |  ${c.codigo} Rev.: ${c.version}  |  Art. N°21 Decreto N°40 Ley 16.744`,ML,17);
-    y=26;
+    encabezadoISO(doc,'REGISTRO DE CAPACITACIÓN SSO','SENERCOM LIMITADA  |  Art. N°21 Decreto N°40 Ley 16.744',PW,ML,24,c.codigo,c.version);
+    y=29;
     // Tema de la capacitación
     doc.setFillColor(...AZUL); doc.rect(ML,y,W,6,'F');
     doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
@@ -1692,7 +1710,7 @@
     doc.setFontSize(6.5); doc.setFont('helvetica','italic'); doc.setTextColor(...TEXTSEC);
     doc.text('Los firmantes declaran haber recibido instrucción de acuerdo al art. N°21 Decreto N°40 de la Ley 16.744.',PW/2,y+5,{align:'center'});
     doc.setFont('helvetica','normal'); doc.setTextColor(...AZUL);
-    doc.text(`Generado: ${new Date().toLocaleString('es-CL')}  |  SENERCOM Limitada`,PW/2,y+10,{align:'center'});
+    doc.text(`Generado: ${new Date().toLocaleString("es-CL")}  |  SENERCOM Limitada  |  ${c.codigo} · ${CODIGO_APP} REV ${REV_APP} ${FECHA_REV_APP}`,PW/2,y+10,{align:"center"});
     return doc;
   }
 
